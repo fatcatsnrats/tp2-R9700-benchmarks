@@ -4,9 +4,13 @@ Stardew Valley-inspired fishing game ([prompt](../../prompt.md)) built by each q
 under the same conditions. Harness: OpenCode v2.5.1. Stats come from the most recent completed
 OpenCode session in each quant's directory.
 
-## 1017-IQ2_XXS-RAD
+## 1017-Maya_S-IQ2_XXS
 
-- **Game:** [1017-IQ2_XXS-RAD/index.html](1017-IQ2_XXS-RAD/index.html)
+Paired with Engram table from ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF
+
+[Model Card](https://huggingface.co/peasantsmith/DeepSeek-V4.1-Flash-1017-Maya-GGUF)
+
+- **Game:** [1017-IQ2_XXS/index.html](1017-IQ2_XXS/index.html)
 - **Model:** project-maya/deepseek-v4.1-flash (max)
 - **Session:** Single-file Stardew fishing game (`ses_d84103832ffethKzs6i6SBYQKQ`)
 
@@ -27,6 +31,8 @@ OpenCode session in each quant's directory.
 ![1017-IQ2_XXS-RAD reeling](../../screenshots/DeepSeek-V4.1-Flash_1017-IQ2_XXS-RAD_opencode_reeling.png)
 
 ## 1017-ISTA-Coder
+
+[Model Card](https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-GGUF)
 
 - **Game:** [1017-ISTA-Coder/index.html](1017-ISTA-Coder/index.html)
 - **Model:** project-maya/deepseek-v4.1-flash (max)
@@ -49,6 +55,8 @@ OpenCode session in each quant's directory.
 ![1017-ISTA-Coder reeling](../../screenshots/DeepSeek-V4.1-Flash_1017-ISTA-Coder_opencode_reeling.png)
 
 ## 1017-UD-IQ1_M
+
+[Model Card](https://huggingface.co/unsloth/DeepSeek-V4.1-Flash-1214-GGUF)
 
 - **Game:** [1017-UD-IQ1_M/index.html](1017-UD-IQ1_M/index.html)
 - **Model:** project-maya/deepseek-v4.1-flash (max)
@@ -94,6 +102,8 @@ OpenCode session in each quant's directory.
 
 ## 1214-IQR_V4-1.83bpw-RAD
 
+[Model Card](https://huggingface.co/Pearcenator/Deprecated-DeepSeek-V4.1-Flash-1214-V2-IQR-V4-1.83bpw-RAD)
+
 - **Game:** [1214-IQR_V4-1.83bpw-RAD/index.html](1214-IQR_V4-1.83bpw-RAD/index.html)
 - **Model:** radiance-2.13.0/deepseek-v4.1-flash (max)
 - **Session:** Stardew-style fishing game in index.html (`ses_d4cf14cc4ffepa0pDg2N46iSbl`)
@@ -116,6 +126,8 @@ OpenCode session in each quant's directory.
 
 ## 1214-Maya_XS (temp-0.6)
 
+[Model Card](https://huggingface.co/peasantsmith/DeepSeek-V4.1-Flash-1214-Maya-GGUF)
+
 - **Game:** [1214-Maya_XS/temp-0.6/index.html](1214-Maya_XS/temp-0.6/index.html)
 - **Model:** project-maya/deepseek-v4.1-flash (max)
 - **Session:** Stardew-style fishing game in index.html (`ses_d7fec99e6ffejeMIBGl9sxJSkQ`)
@@ -137,6 +149,8 @@ OpenCode session in each quant's directory.
 ![1214-Maya_XS (temp-0.6) reeling](../../screenshots/DeepSeek-V4.1-Flash_1214-Maya_XS-temp-0.6_opencode_reeling.png)
 
 ## 1214-Maya_XS (temp-1.0)
+
+[Model Card](https://huggingface.co/peasantsmith/DeepSeek-V4.1-Flash-1214-Maya-GGUF)
 
 - **Game:** [1214-Maya_XS/temp-1.0/index.html](1214-Maya_XS/temp-1.0/index.html)
 - **Model:** project-maya/deepseek-v4.1-flash (max)
