@@ -6,6 +6,8 @@ OpenCode session in each quant's directory.
 
 ## 1017-Maya_S-IQ2_XXS
 
+Paired with Engram table from ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF
+
 [Model Card](https://huggingface.co/peasantsmith/DeepSeek-V4.1-Flash-1017-Maya-GGUF)
 
 - **Game:** [1017-IQ2_XXS/index.html](1017-IQ2_XXS/index.html)
