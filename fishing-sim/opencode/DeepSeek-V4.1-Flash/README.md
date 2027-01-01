@@ -100,7 +100,7 @@ Paired with Engram table from ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF
 
 ![1214-API reeling](../../screenshots/DeepSeek-V4.1-Flash_1214-API_opencode_reeling.png)
 
-## 1214-IQR_V4-1.83bpw-RAD
+## 1214-IQR_V4-1.83bpw-RAD - DEPRECATED, replaced by 1214-Compact-IQR-2.48bpw-RAD (Results coming soon)
 
 [Model Card](https://huggingface.co/Pearcenator/Deprecated-DeepSeek-V4.1-Flash-1214-V2-IQR-V4-1.83bpw-RAD)
 
