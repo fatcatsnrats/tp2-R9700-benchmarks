@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidal Line — Cozy Fishing</title>
+<style>
+  :root {
+    --wood: #5b3a22;
+    --wood-dark: #3d2616;
+    --cream: #f7e7c4;
+    --parchment: #f8e8c6;
+    --gold: #f1c45b;
+    --green: #5e9c66;
+    --ink: #2a1a10;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 35%, #1c302c, #070d0d 75%);
+    font-family: "Trebuchet MS", "Georgia", serif;
+  }
+  .stage {
+    position: relative;
+    width: min(96vw, 1200px, calc(92vh * 1.7647));
+    aspect-ratio: 1200 / 680;
+    background: #0d1816;
+    border: 4px solid #3b2616;
+    border-radius: 18px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65);
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .gold-panel {
+    position: absolute;
+    left: 1.6%;
+    top: 2.2%;
+    display: flex;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 4;
+  }
+  .badge {
+    background: rgba(255, 241, 204, 0.92);
+    border: 2px solid #4d321d;
+    border-radius: 8px;
+    padding: 5px 9px;
+    color: #342014;
+    font-size: clamp(11px, 1.25vw, 17px);
+    font-weight: 700;
+    box-shadow: 0 3px 0 #b2874b, 0 8px 14px rgba(0, 0, 0, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+  }
+  .badge .label {
+    color: #7b3f24;
+    font-size: 0.72em;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+  }
+  .badge .value {
+    font-size: 1.15em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .controls {
+    position: absolute;
+    right: 1.6%;
+    top: 2.2%;
+    display: flex;
+    gap: 8px;
+    z-index: 5;
+  }
+  .pixel-btn {
+    background: #f2d59a;
+    border: 2px solid #4d321d;
+    border-radius: 8px;
+    color: #342014;
+    padding: 5px 9px;
+    font-family: inherit;
+    font-size: clamp(10px, 1.2vw, 16px);
+    font-weight: 700;
+    cursor: pointer;
+    pointer-events: auto;
+    box-shadow: 0 3px 0 #b2874b, 0 7px 12px rgba(0, 0, 0, 0.25);
+  }
+  .pixel-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #b2874b; }
+
+  .log-panel {
+    position: absolute;
+    right: 1.6%;
+    top: 10%;
+    width: min(25%, 250px);
+    background: rgba(250, 234, 194, 0.94);
+    border: 2px solid #4d321d;
+    border-radius: 10px;
+    padding: 8px 10px;
+    color: #372016;
+    pointer-events: none;
+    z-index: 4;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+  }
+  .log-panel.closed { display: none; }
+  .log-title {
+    font-weight: 800;
+    font-size: clamp(10px, 1.15vw, 15px);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-bottom: 1px solid rgba(90, 55, 30, 0.35);
+    padding-bottom: 5px;
+    margin-bottom: 3px;
+  }
+  .log-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: clamp(9px, 1vw, 13px);
+    line-height: 1.45;
+    padding: 2px 0;
+  }
+  .log-row .sp { font-weight: 700; color: #6a3d23; }
+  .log-row .val { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .result-card {
+    position: absolute;
+    left: 35%;
+    top: 13%;
+    width: min(36%, 390px);
+    background: rgba(252, 232, 196, 0.96);
+    border: 3px solid #4d321d;
+    border-radius: 14px;
+    padding: clamp(8px, 1.3vw, 15px);
+    color: #352016;
+    display: none;
+    pointer-events: none;
+    z-index: 6;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  }
+  .result-title {
+    font-size: clamp(12px, 1.5vw, 19px);
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    margin-bottom: 7px;
+    color: #6a2d22;
+  }
+  .res-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.3);
+    border: 1px solid rgba(90, 55, 30, 0.22);
+    border-radius: 7px;
+    padding: 4px 7px;
+    font-size: clamp(9px, 1.05vw, 14px);
+    margin-bottom: 4px;
+  }
+  .res-row .key {
+    font-size: 0.76em;
+    color: #7a4a2b;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+  .res-row .val2 {
+    font-weight: 800;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .res-hint {
+    margin-top: 7px;
+    font-size: clamp(9px, 1vw, 13px);
+    font-style: italic;
+    color: #6a3d23;
+  }
+
+  .hint {
+    position: absolute;
+    left: 1.6%;
+    bottom: 2.2%;
+    max-width: min(34%, 400px);
+    background: rgba(249, 230, 193, 0.9);
+    border: 2px solid #4d321d;
+    border-radius: 9px;
+    padding: 6px 9px;
+    font-size: clamp(9px, 1vw, 13px);
+    color: #382016;
+    line-height: 1.45;
+    pointer-events: none;
+    z-index: 4;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <canvas id="game" width="1200" height="680"></canvas>
+
+    <div class="gold-panel">
+      <div class="badge"><span class="label">Gold</span><span class="value" id="goldValue">0</span></div>
+      <div class="badge"><span class="label">Streak</span><span class="value" id="streakValue">0</span></div>
+    </div>
+
+    <div class="controls">
+      <button class="pixel-btn" id="muteBtn" type="button">Sound: On</button>
+      <button class="pixel-btn" id="logBtn" type="button">Log: Open</button>
+    </div>
+
+    <div class="log-panel" id="collection">
+      <div class="log-title">Collection Log</div>
+      <div class="log-row"><span class="sp">Carp</span><span class="val" id="logCarp">—</span></div>
+      <div class="log-row"><span class="sp">Bass</span><span class="val" id="logBass">—</span></div>
+      <div class="log-row"><span class="sp">Catfish</span><span class="val" id="logCatfish">—</span></div>
+      <div class="log-row"><span class="sp">Legend</span><span class="val" id="logLegend">—</span></div>
+    </div>
+
+    <div class="result-card" id="resultCard">
+      <div class="result-title" id="resStatus">CATCH!</div>
+      <div class="res-row"><span class="key">Species</span><span class="val2" id="resSpecies">—</span></div>
+      <div class="res-row"><span class="key">Length</span><span class="val2" id="resLength">—</span></div>
+      <div class="res-row"><span class="key">Tier</span><span class="val2" id="resTier">—</span></div>
+      <div class="res-row"><span class="key">Gold</span><span class="val2" id="resGold">—</span></div>
+      <div class="res-row"><span class="key">Treasure</span><span class="val2" id="resLoot">—</span></div>
+      <div class="res-hint">Press Space or click to fish again.</div>
+    </div>
+
+    <div class="hint">Hold SPACE / click to charge the cast bar. Release to cast. Press at “!” to hook. Then hold to lift the catch bar; release to let it sink.</div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const canvas = document.getElementById('game');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      const goldValue = document.getElementById('goldValue');
+      const streakValue = document.getElementById('streakValue');
+      const muteBtn = document.getElementById('muteBtn');
+      const logBtn = document.getElementById('logBtn');
+      const collectionPanel = document.getElementById('collection');
+      const resultCard = document.getElementById('resultCard');
+      const resStatus = document.getElementById('resStatus');
+      const resSpecies = document.getElementById('resSpecies');
+      const resLength = document.getElementById('resLength');
+      const resTier = document.getElementById('resTier');
+      const resGold = document.getElementById('resGold');
+      const resLoot = document.getElementById('resLoot');
+      const logCarp = document.getElementById('logCarp');
+      const logBass = document.getElementById('logBass');
+      const logCatfish = document.getElementById('logCatfish');
+      const logLegend = document.getElementById('logLegend');
+
+      const WATER_Y = 455;
+      const BOB_MIN_X = 430;
+      const BOB_MAX_X = 900;
+      const ROD_TIP = { x: 330, y: 395 };
+      const ROD_HAND = { x: 218, y: 466 };
+
+      const SPECIES = ['Carp', 'Bass', 'Catfish', 'Legend'];
+      const SPECIES_BASE = { Carp: 16, Bass: 22, Catfish: 32, Legend: 58 };
+      const SPECIES_PER_INCH = { Carp: 1.8, Bass: 2.3, Catfish: 2.8, Legend: 3.8 };
+      const SPECIES_LENGTH = {
+        Carp: [5.5, 11.5],
+        Bass: [8.0, 15.0],
+        Catfish: [10.0, 18.0],
+        Legend: [14.0, 24.0],
+      };
+      const SPECIES_COLOR = {
+        Carp: '#d68a49',
+        Bass: '#659c7b',
+        Catfish: '#687b88',
+        Legend: '#b37bdf',
+      };
+
+      const BASS_DEPTHS = [48, 64, 54, 72];
+
+      const game = {
+        state: 'idle',
+        keyHeld: false,
+        mouseHeld: false,
+        chargeTime: 0,
+        castPower: 0,
+        castUsed: 0,
+        castT: 0,
+        castDuration: 0.65,
+        waitElapsed: 0,
+        waitDuration: 0,
+        alertOn: false,
+        alertElapsed: 0,
+        bobberVisible: false,
+        bobberX: ROD_TIP.x,
+        bobberY: ROD_TIP.y,
+        targetX: 0,
+        reelT: 0,
+        reelDuration: 0,
+        barY: 35,
+        barV: 0,
+        progress: 30,
+        fishY: 50,
+        fishVy: 0,
+        fishSpecies: '',
+        fishLength: 0,
+        fishPhase: 0,
+        fishDartNext: 0.4,
+        fishFakeTime: 1e9,
+        missTime: 0,
+        engaged: false,
+        chestExists: false,
+        chestRing: 0,
+        chestOpen: false,
+        chestNorm: 20,
+        result: null,
+        totalGold: 0,
+        streak: 0,
+        sceneT: 0,
+        splash: [],
+        flashText: '',
+        flashX: 0,
+        flashUntil: 0,
+        tickTimer: 0,
+        audioMuted: false,
+        collection: {
+          Carp: { count: 0, best: 0 },
+          Bass: { count: 0, best: 0 },
+          Catfish: { count: 0, best: 0 },
+          Legend: { count: 0, best: 0 },
+        },
+      };
+
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+      function roundRect(x, y, w, h, r) {
+        const rr = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rr);
+        ctx.arcTo(x + w, y + h, x, y + h, rr);
+        ctx.arcTo(x, y + h, x, y, rr);
+        ctx.arcTo(x, y, x + w, y, rr);
+        ctx.closePath();
+      }
+
+      function chargePower(t) {
+        const ramp = 0.35 + 0.55 * (1 - Math.exp(-t * 0.65));
+        const wobble = 0.08 * Math.sin(t * 3.4);
+        return clamp(ramp + wobble, 0.22, 1.0);
+      }
+
+      let audioCtx = null;
+      let masterGain = null;
+      let noiseBuffer = null;
+
+      function ensureAudio() {
+        if (audioCtx) {
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+          return;
+        }
+        try {
+          const ac = new (window.AudioContext || window.webkitAudioContext)();
+          audioCtx = ac;
+          masterGain = ac.createGain();
+          masterGain.gain.value = game.audioMuted ? 0 : 0.32;
+          masterGain.connect(ac.destination);
+          if (ac.state === 'suspended') ac.resume();
+        } catch (err) {
+          audioCtx = null;
+          masterGain = null;
+        }
+      }
+
+      function getNoiseBuffer() {
+        if (!audioCtx) return null;
+        if (!noiseBuffer) {
+          const len = Math.floor(audioCtx.sampleRate * 2.0);
+          noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          const data = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        }
+        return noiseBuffer;
+      }
+
+      function tone(freq, dur, gain, type, delay, freqEnd) {
+        if (!audioCtx || !masterGain || game.audioMuted) return;
+        const now = audioCtx.currentTime + (delay || 0);
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        if (freqEnd) osc.frequency.exponentialRampToValueAtTime(freqEnd, now + dur);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(gain, now + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + dur + 0.025);
+      }
+
+      function noiseBurst(dur, gain, filterType, filterFreq, delay, filterEnd) {
+        if (!audioCtx || !masterGain || game.audioMuted) return;
+        const buf = getNoiseBuffer();
+        if (!buf) return;
+        const now = audioCtx.currentTime + (delay || 0);
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = filterType || 'lowpass';
+        filter.Q.value = 0.65;
+        filter.frequency.setValueAtTime(filterFreq, now);
+        if (filterEnd) filter.frequency.exponentialRampToValueAtTime(filterEnd, now + dur);
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(gain, now + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        src.connect(filter);
+        filter.connect(g);
+        g.connect(masterGain);
+        src.start(now);
+        src.stop(now + dur + 0.05);
+      }
+
+      function playCastWhoosh() {
+        noiseBurst(0.55, 0.42, 'bandpass', 1250, 0, 320);
+        tone(190, 0.42, 0.06, 'sawtooth', 0, 70);
+      }
+      function playSplash() {
+        noiseBurst(0.48, 0.32, 'lowpass', 950, 0, 300);
+        tone(95, 0.22, 0.07, 'sine', 0.02, 45);
+      }
+      function playBiteChime() {
+        tone(880, 0.16, 0.12, 'triangle', 0);
+        tone(1320, 0.14, 0.08, 'sine', 0.07);
+      }
+      function playReelTick() {
+        tone(480, 0.032, 0.024, 'square', 0);
+      }
+      function playTreasureChime() {
+        tone(620, 0.18, 0.11, 'triangle', 0);
+        tone(900, 0.18, 0.10, 'triangle', 0.09);
+        tone(1240, 0.26, 0.075, 'sine', 0.19);
+      }
+      function playCatchJingle() {
+        tone(420, 0.14, 0.10, 'triangle', 0);
+        tone(620, 0.16, 0.11, 'triangle', 0.08);
+        tone(820, 0.24, 0.10, 'sine', 0.16);
+        tone(1560, 0.05, 0.07, 'square', 0.30);
+      }
+      function playFailJingle() {
+        tone(380, 0.18, 0.09, 'sawtooth', 0);
+        tone(260, 0.22, 0.075, 'sine', 0.10);
+        tone(180, 0.28, 0.055, 'sine', 0.22);
+      }
+
+      function anyHeld() {
+        return game.keyHeld || game.mouseHeld;
+      }
+
+      function startNewRound() {
+        game.state = 'idle';
+        game.result = null;
+        game.bobberVisible = false;
+        game.chargeTime = 0;
+        game.castPower = 0;
+        game.castUsed = 0;
+        game.flashText = '';
+        game.flashUntil = 0;
+        game.castT = 0;
+        game.waitElapsed = 0;
+        game.waitDuration = 0;
+        game.alertOn = false;
+        game.alertElapsed = 0;
+        game.reelT = 0;
+        game.barY = 35;
+        game.barV = 0;
+        game.progress = 30;
+        game.missTime = 0;
+        game.engaged = false;
+        game.tickTimer = 0;
+        game.splash = [];
+        resultCard.style.display = 'none';
+      }
+
+      function startCast() {
+        game.state = 'casting';
+        game.castT = 0;
+        game.castPower = chargePower(game.chargeTime);
+        game.castUsed = game.castPower;
+        game.targetX = BOB_MIN_X + game.castPower * (BOB_MAX_X - BOB_MIN_X);
+        game.bobberVisible = true;
+        game.bobberX = ROD_TIP.x;
+        game.bobberY = ROD_TIP.y;
+        game.keyHeld = false;
+        game.mouseHeld = false;
+        game.flashText = '';
+        game.flashUntil = 0;
+        playCastWhoosh();
+      }
+
+      function beginWait() {
+        game.state = 'waiting';
+        game.castT = game.castDuration;
+        game.waitElapsed = 0;
+        game.waitDuration = 1.5 + Math.random() * 2.5;
+        game.alertOn = false;
+        game.alertElapsed = 0;
+        game.bobberX = game.targetX;
+        game.bobberY = WATER_Y;
+        game.keyHeld = false;
+        game.mouseHeld = false;
+        game.splash = makeSplash(game.targetX, WATER_Y);
+        playSplash();
+      }
+
+      function startReeling() {
+        const d = clamp((game.targetX - BOB_MIN_X) / (BOB_MAX_X - BOB_MIN_X), 0, 1);
+        const weighted = [
+          ['Carp', Math.max(0.06, 0.58 - 0.34 * d)],
+          ['Bass', 0.28],
+          ['Catfish', 0.16 + 0.24 * d],
+          ['Legend', 0.07 + 0.29 * d],
+        ];
+        const total = weighted.reduce((sum, item) => sum + item[1], 0);
+        let pick = Math.random() * total;
+        let species = 'Carp';
+        for (const item of weighted) {
+          if (pick < item[1]) {
+            species = item[0];
+            break;
+          }
+          pick -= item[1];
+        }
+
+        game.state = 'reeling';
+        game.fishSpecies = species;
+        const range = SPECIES_LENGTH[species];
+        game.fishLength = range[0] + Math.random() * (range[1] - range[0]);
+        game.fishPhase = Math.random() * Math.PI * 2;
+        game.reelT = 0;
+        game.reelDuration = 0;
+        game.barY = 35;
+        game.barV = 0;
+        game.progress = 30;
+        game.missTime = 0;
+        game.engaged = false;
+        game.tickTimer = 0;
+        game.chestExists = Math.random() < 0.35;
+        game.chestRing = 0;
+        game.chestOpen = false;
+
+        if (species === 'Carp') game.fishY = 16 + Math.random() * 6;
+        else if (species === 'Bass') game.fishY = 52 + Math.random() * 8;
+        else if (species === 'Catfish') game.fishY = 58 + Math.random() * 10;
+        else game.fishY = 50 + Math.random() * 14;
+        game.fishVy = 0;
+        game.fishDartNext = 0.35 + Math.random() * 0.5;
+        game.fishFakeTime = 1e9;
+      }
+
+      function showResultCard(r) {
+        resultCard.style.display = 'block';
+        if (!r.success) {
+          resStatus.textContent = 'THE LINE WENT SLACK';
+        } else if (r.tier === 'Gold' && r.perfect) {
+          resStatus.textContent = 'PERFECT CATCH!';
+        } else if (r.tier === 'Gold') {
+          resStatus.textContent = 'GOLD CATCH!';
+        } else {
+          resStatus.textContent = 'CATCH!';
+        }
+        resSpecies.textContent = r.species;
+        resLength.textContent = r.length.toFixed(1) + ' in';
+        resTier.textContent = r.tier;
+        resGold.textContent = r.success ? '+' + r.fishGold + ' gold' : '+0 gold';
+        resLoot.textContent = r.success && r.loot > 0
+          ? 'Treasure +' + r.loot + ' gold'
+          : (r.chestOpen ? 'Chest opened — treasure lost' : 'No treasure');
+      }
+
+      function finishCatch(success) {
+        const perfect = game.engaged && game.missTime < 0.08;
+        const highCast = game.castUsed >= 0.72;
+        const fastCatch = game.reelT <= 4.6;
+
+        let tier = 'Normal';
+        if (success) {
+          if (perfect || (highCast && fastCatch)) tier = 'Gold';
+          else if (game.missTime <= 1.1 || (game.castUsed >= 0.55 && game.reelT <= 6.2)) tier = 'Silver';
+        }
+
+        const base = SPECIES_BASE[game.fishSpecies] + SPECIES_PER_INCH[game.fishSpecies] * game.fishLength;
+        const mult = tier === 'Gold' ? 2.2 : tier === 'Silver' ? 1.5 : 1.0;
+        const fishGold = success ? Math.round(base * mult) : 0;
+        const loot = success && game.chestOpen ? 90 : 0;
+
+        game.reelDuration = game.reelT;
+        game.result = {
+          success,
+          species: game.fishSpecies,
+          length: game.fishLength,
+          tier,
+          fishGold,
+          loot,
+          chestOpen: game.chestOpen,
+          reelTime: game.reelT,
+          perfect,
+        };
+
+        game.state = 'result';
+        game.keyHeld = false;
+        game.mouseHeld = false;
+
+        if (success) {
+          game.streak += 1;
+          game.totalGold += fishGold + loot;
+          const c = game.collection[game.fishSpecies];
+          c.count += 1;
+          c.best = Math.max(c.best, game.fishLength);
+          playCatchJingle();
+        } else {
+          game.streak = 0;
+          playFailJingle();
+        }
+
+        showResultCard(game.result);
+      }
+
+      function escapeFish() {
+        game.state = 'idle';
+        game.bobberVisible = false;
+        game.keyHeld = false;
+        game.mouseHeld = false;
+        game.streak = 0;
+        game.chargeTime = 0;
+        game.castPower = 0;
+        game.castUsed = 0;
+        game.castT = 0;
+        game.waitElapsed = 0;
+        game.alertOn = false;
+        game.reelT = 0;
+        game.tickTimer = 0;
+        game.splash = [];
+        game.flashText = 'It escaped!';
+        game.flashX = game.targetX;
+        game.flashUntil = game.sceneT + 1.35;
+        game.result = null;
+        resultCard.style.display = 'none';
+        playFailJingle();
+        playSplash();
+      }
+
+      function makeSplash(x, y) {
+        const particles = [];
+        for (let i = 0; i < 16; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 20 + Math.random() * 65;
+          const life = 0.45 + Math.random() * 0.55;
+          particles.push({
+            x: x + Math.cos(angle) * 10,
+            y: y,
+            vx: Math.cos(angle) * speed * 0.55,
+            vy: -Math.abs(Math.sin(angle)) * speed - Math.random() * 18,
+            life,
+            maxLife: life,
+          });
+        }
+        return particles;
+      }
+
+      function activateInput() {
+        if (game.state === 'result') {
+          startNewRound();
+        } else if (game.state === 'waiting' && game.alertOn && game.alertElapsed < 0.8) {
+          startReeling();
+        }
+      }
+
+      function onKeyDown(e) {
+        if (e.code !== 'Space' && e.key !== ' ') return;
+        if (e.repeat) return;
+        ensureAudio();
+        game.keyHeld = true;
+        activateInput();
+      }
+
+      function onKeyUp(e) {
+        if (e.code !== 'Space' && e.key !== ' ') return;
+        if (!game.keyHeld) return;
+        game.keyHeld = false;
+        ensureAudio();
+        if (game.state === 'idle') startCast();
+      }
+
+      function onPointerDown(e) {
+        if (e.target !== canvas) return;
+        ensureAudio();
+        game.mouseHeld = true;
+        activateInput();
+      }
+
+      function onMouseRelease() {
+        if (!game.mouseHeld) return;
+        game.mouseHeld = false;
+        if (game.state === 'idle') startCast();
+      }
+
+      function resetInputs() {
+        game.keyHeld = false;
+        game.mouseHeld = false;
+        if (game.state === 'idle') {
+          game.chargeTime = 0;
+          game.castPower = 0;
+        }
+      }
+
+      canvas.addEventListener('pointerdown', onPointerDown);
+      window.addEventListener('keydown', onKeyDown);
+      window.addEventListener('keyup', onKeyUp);
+      window.addEventListener('mouseup', onMouseRelease);
+      window.addEventListener('pointerup', onMouseRelease);
+      window.addEventListener('blur', resetInputs);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) resetInputs();
+      });
+
+      muteBtn.addEventListener('click', () => {
+        ensureAudio();
+        game.audioMuted = !game.audioMuted;
+        if (masterGain) masterGain.gain.value = game.audioMuted ? 0 : 0.32;
+        muteBtn.textContent = game.audioMuted ? 'Sound: Off' : 'Sound: On';
+      });
+
+      logBtn.addEventListener('click', () => {
+        collectionPanel.classList.toggle('closed');
+        logBtn.textContent = collectionPanel.classList.contains('closed') ? 'Log: Closed' : 'Log: Open';
+      });
+
+      function drawSky() {
+        const g = ctx.createLinearGradient(0, 0, 0, 340);
+        g.addColorStop(0, '#244f68');
+        g.addColorStop(0.42, '#6da2b3');
+        g.addColorStop(0.73, '#f2bd86');
+        g.addColorStop(1, '#f8d7a4');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, 340);
+      }
+
+      function drawSun() {
+        const sx = 840, sy = 120;
+        const glow = ctx.createRadialGradient(sx, sy, 8, sx, sy, 88);
+        glow.addColorStop(0, 'rgba(255, 246, 198, 0.95)');
+        glow.addColorStop(0.32, 'rgba(255, 221, 142, 0.55)');
+        glow.addColorStop(1, 'rgba(255, 216, 130, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 88, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffdf9a';
+        ctx.beginPath();
+        ctx.arc(sx, sy, 32, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawCloud(x, y, s, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = '#f7f1d9';
+        ctx.beginPath();
+        ctx.ellipse(x, y, 42 * s, 16 * s, 0, 0, Math.PI * 2);
+        ctx.ellipse(x + 30 * s, y + 5 * s, 28 * s, 14 * s, 0, 0, Math.PI * 2);
+        ctx.ellipse(x - 34 * s, y + 5 * s, 24 * s, 12 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawClouds() {
+        const clouds = [
+          { base: 80, y: 86, s: 1.1, speed: 5.2, alpha: 0.34 },
+          { base: 420, y: 128, s: 0.82, speed: 8.1, alpha: 0.25 },
+          { base: 760, y: 66, s: 1.25, speed: 3.4, alpha: 0.28 },
+          { base: 1040, y: 152, s: 0.92, speed: 7.2, alpha: 0.20 },
+        ];
+        for (const c of clouds) {
+          const cx = ((c.base + game.sceneT * c.speed) % (W + 240)) - 80;
+          drawCloud(cx, c.y, c.s, c.alpha);
+        }
+      }
+
+      function drawHills() {
+        ctx.fillStyle = '#6f9676';
+        ctx.beginPath();
+        ctx.moveTo(0, 338);
+        ctx.bezierCurveTo(90, 300, 180, 310, 280, 325);
+        ctx.bezierCurveTo(390, 290, 510, 305, 620, 322);
+        ctx.bezierCurveTo(730, 290, 840, 300, 940, 320);
+        ctx.bezierCurveTo(1050, 292, 1140, 306, 1200, 320);
+        ctx.lineTo(1200, 345);
+        ctx.lineTo(0, 345);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#4e7b59';
+        ctx.beginPath();
+        ctx.moveTo(0, 340);
+        ctx.bezierCurveTo(80, 316, 160, 318, 240, 334);
+        ctx.bezierCurveTo(380, 304, 520, 320, 640, 336);
+        ctx.bezierCurveTo(760, 306, 900, 318, 1040, 334);
+        ctx.bezierCurveTo(1120, 316, 1180, 322, 1200, 334);
+        ctx.lineTo(1200, 350);
+        ctx.lineTo(0, 350);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#3a6248';
+        ctx.fillRect(0, 340, W, 10);
+
+        ctx.fillStyle = '#2d5038';
+        for (let i = 0; i < 12; i++) {
+          const tx = 60 + i * 94;
+          const ty = 337 - (i % 3) * 3;
+          ctx.beginPath();
+          ctx.moveTo(tx, ty - 10);
+          ctx.lineTo(tx - 8, ty + 8);
+          ctx.lineTo(tx + 8, ty + 8);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+
+      function drawWater() {
+        const g = ctx.createLinearGradient(0, 340, 0, H);
+        g.addColorStop(0, '#4a939c');
+        g.addColorStop(0.35, '#2f7279');
+        g.addColorStop(0.72, '#1c515b');
+        g.addColorStop(1, '#103a43');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 340, W, H - 340);
+
+        ctx.save();
+        ctx.globalAlpha = 0.14;
+        ctx.fillStyle = '#ffe5aa';
+        ctx.beginPath();
+        ctx.ellipse(842, 392, 118, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawWaterShimmer() {
+        ctx.save();
+        for (let i = 0; i < 14; i++) {
+          const y = 352 + i * 19;
+          ctx.globalAlpha = 0.07 + 0.055 * (0.5 + 0.5 * Math.sin(game.sceneT * 1.2 + i));
+          ctx.strokeStyle = '#d9f5ff';
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          for (let x = 0; x <= W; x += 60) {
+            const yy = y + Math.sin(x * 0.014 + game.sceneT * 1.8 + i * 0.9) * 4;
+            if (x === 0) ctx.moveTo(x, yy);
+            else ctx.lineTo(x, yy);
+          }
+          ctx.stroke();
+        }
+
+        ctx.globalAlpha = 0.12;
+        ctx.fillStyle = '#ffe3a8';
+        for (let i = 0; i < 10; i++) {
+          const y = 362 + i * 12;
+          const x = 822 + Math.sin(game.sceneT * 1.5 + i) * 28;
+          ctx.fillRect(x, y, 62 + i * 2, 3);
+        }
+        ctx.restore();
+      }
+
+      function drawDock() {
+        ctx.save();
+
+        ctx.globalAlpha = 0.25;
+        ctx.fillStyle = '#071e22';
+        ctx.beginPath();
+        ctx.ellipse(230, 586, 215, 34, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        ctx.fillStyle = '#4a2d1a';
+        roundRect(20, 506, 14, 112, 3);
+        ctx.fill();
+        roundRect(426, 506, 14, 112, 3);
+        ctx.fill();
+
+        const top = ctx.createLinearGradient(20, 512, 20, 532);
+        top.addColorStop(0, '#c99a63');
+        top.addColorStop(1, '#a06a3c');
+        ctx.fillStyle = top;
+        ctx.fillRect(20, 512, 420, 20);
+
+        const front = ctx.createLinearGradient(0, 532, 0, 610);
+        front.addColorStop(0, '#8e5b30');
+        front.addColorStop(1, '#5b3921');
+        ctx.fillStyle = front;
+        ctx.fillRect(20, 532, 420, 78);
+
+        ctx.fillStyle = '#d7ad75';
+        ctx.fillRect(20, 512, 420, 4);
+
+        ctx.strokeStyle = 'rgba(49, 30, 16, 0.45)';
+        ctx.lineWidth = 2;
+        for (let x = 80; x < 440; x += 60) {
+          ctx.beginPath();
+          ctx.moveTo(x, 532);
+          ctx.lineTo(x, 610);
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = 'rgba(49, 30, 16, 0.35)';
+        for (let y = 545; y < 610; y += 18) {
+          ctx.beginPath();
+          ctx.moveTo(20, y);
+          ctx.lineTo(440, y);
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = 'rgba(80, 50, 28, 0.25)';
+        for (let y = 518; y < 532; y += 8) {
+          ctx.beginPath();
+          ctx.moveTo(20, y);
+          ctx.lineTo(440, y);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = '#3e2617';
+        for (let x = 40; x < 440; x += 60) {
+          ctx.beginPath();
+          ctx.arc(x, 538, 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = '#4a2d1a';
+        ctx.fillRect(20, 602, 420, 12);
+        ctx.restore();
+      }
+
+      function drawFisher() {
+        const sway = Math.sin(game.sceneT * 1.6) * 1.5;
+        ctx.save();
+
+        ctx.globalAlpha = 0.24;
+        ctx.fillStyle = '#000000';
+        ctx.beginPath();
+        ctx.ellipse(176, 512, 50, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        ctx.fillStyle = '#3b2b1d';
+        roundRect(144, 496 + sway, 25, 16, 6);
+        ctx.fill();
+        roundRect(171, 496 - sway, 25, 16, 6);
+        ctx.fill();
+
+        ctx.fillStyle = '#2c5672';
+        roundRect(150, 470 + sway, 18, 34, 5);
+        ctx.fill();
+        roundRect(172, 470 - sway, 18, 34, 5);
+        ctx.fill();
+
+        ctx.fillStyle = '#bf4a3a';
+        roundRect(141, 432, 56, 52, 16);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255, 220, 190, 0.16)';
+        roundRect(147, 438, 12, 42, 6);
+        ctx.fill();
+
+        ctx.fillStyle = '#e6b27b';
+        roundRect(158, 414, 22, 24, 8);
+        ctx.fill();
+
+        ctx.fillStyle = '#e6b27b';
+        ctx.beginPath();
+        ctx.arc(170, 414, 22, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#7b4a27';
+        ctx.beginPath();
+        ctx.ellipse(170, 401, 35, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#a06a3a';
+        roundRect(147, 379, 46, 24, 10);
+        ctx.fill();
+        ctx.fillStyle = '#5e3720';
+        ctx.fillRect(147, 394, 46, 4);
+
+        ctx.fillStyle = '#3a2114';
+        ctx.beginPath();
+        ctx.arc(178, 414, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(186, 414, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#3a2114';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(182, 424, 7, 0.2, Math.PI - 0.45);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(220, 110, 90, 0.32)';
+        ctx.beginPath();
+        ctx.arc(154, 421, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#e6b27b';
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(146, 444);
+        ctx.lineTo(218, 466);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(195, 447);
+        ctx.lineTo(218, 466);
+        ctx.stroke();
+
+        ctx.fillStyle = '#e6b27b';
+        ctx.beginPath();
+        ctx.arc(218, 466, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#5e3d25';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(218, 466);
+        ctx.lineTo(ROD_TIP.x, ROD_TIP.y);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 220, 180, 0.25)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(216, 461);
+        ctx.lineTo(322, 398);
+        ctx.stroke();
+
+        ctx.fillStyle = '#3a2a1a';
+        ctx.beginPath();
+        ctx.arc(222, 468, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#8a5a32';
+        roundRect(284, 486, 38, 28, 6);
+        ctx.fill();
+        ctx.fillStyle = '#6b4226';
+        ctx.fillRect(284, 486, 38, 6);
+        ctx.strokeStyle = '#4b2c18';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(303, 486, 14, Math.PI, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawPowerGauge() {
+        const x = 58, y = 414, w = 34, h = 92;
+        ctx.save();
+
+        ctx.fillStyle = '#4b2f1d';
+        ctx.fillRect(x + w / 2 - 4, y + h, 8, 100);
+
+        ctx.fillStyle = '#4b2f1d';
+        roundRect(x - 5, y - 8, w + 10, h + 16, 6);
+        ctx.fill();
+        ctx.fillStyle = '#f4e4bf';
+        roundRect(x, y, w, h, 5);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(90, 55, 30, 0.5)';
+        ctx.lineWidth = 1.4;
+        for (let i = 0; i <= 4; i++) {
+          const ty = y + h - (i / 4) * h;
+          ctx.beginPath();
+          ctx.moveTo(x + 3, ty);
+          ctx.lineTo(x + w - 3, ty);
+          ctx.stroke();
+        }
+
+        const p = clamp(game.castPower, 0, 1);
+        const fh = p * h;
+        const fy = y + h - fh;
+        const fill = ctx.createLinearGradient(x, fy, x, y + h);
+        fill.addColorStop(0, '#8fd77d');
+        fill.addColorStop(1, '#2f8a54');
+        ctx.fillStyle = fill;
+        roundRect(x + 4, fy, w - 8, fh, 4);
+        ctx.fill();
+
+        ctx.fillStyle = '#3b2414';
+        ctx.font = 'bold 11px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('CAST', x + w / 2, y - 16);
+        ctx.font = 'bold 10px Arial';
+        ctx.fillText(Math.round(p * 100) + '%', x + w / 2, y + h + 14);
+        ctx.restore();
+      }
+
+      function drawLine() {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(228, 242, 249, 0.75)';
+        ctx.lineWidth = 1.6;
+        const sway = Math.sin(game.sceneT * 1.3) * 6;
+        ctx.beginPath();
+        ctx.moveTo(ROD_TIP.x, ROD_TIP.y);
+        ctx.bezierCurveTo(
+          ROD_TIP.x + 14,
+          ROD_TIP.y + 35 + sway,
+          game.bobberX - 72,
+          game.bobberY - 60,
+          game.bobberX,
+          game.bobberY
+        );
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawRipples() {
+        ctx.save();
+        for (let i = 0; i < 3; i++) {
+          const phase = ((game.sceneT * 1.4 + i * 0.35) % 1);
+          const r = 8 + phase * 46;
+          ctx.globalAlpha = (1 - phase) * 0.45;
+          ctx.strokeStyle = '#cdeef2';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.ellipse(game.bobberX, WATER_Y + 6, r, r * 0.28, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawBobber() {
+        const bob = (game.state === 'waiting' || game.state === 'reeling' || game.state === 'result')
+          ? Math.sin(game.sceneT * 2.1) * 3
+          : 0;
+        const bx = game.bobberX;
+        const by = game.bobberY + bob;
+
+        ctx.save();
+        ctx.strokeStyle = '#e8d6b0';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(bx, by - 14);
+        ctx.lineTo(bx, by - 24);
+        ctx.stroke();
+
+        ctx.fillStyle = '#d94b3d';
+        ctx.beginPath();
+        ctx.ellipse(bx, by, 14, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#f9efdf';
+        ctx.fillRect(bx - 14, by - 1, 28, 4);
+
+        ctx.strokeStyle = '#7a2c25';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(bx, by, 14, 8, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#f7e9d0';
+        ctx.beginPath();
+        ctx.arc(bx, by - 15, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawSplashParticles() {
+        ctx.save();
+        for (const p of game.splash) {
+          if (p.life <= 0) continue;
+          const a = p.life / p.maxLife;
+          ctx.globalAlpha = a;
+          ctx.fillStyle = '#d7f8ff';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 1.4 + Math.random() * 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawAlert() {
+        const ax = game.bobberX;
+        const ay = game.bobberY - 62;
+        const pulse = 1 + 0.08 * Math.sin(game.sceneT * 12);
+        ctx.save();
+        ctx.translate(ax, ay);
+        ctx.scale(pulse, pulse);
+
+        ctx.fillStyle = 'rgba(255, 247, 215, 0.96)';
+        roundRect(-18, -22, 36, 40, 12);
+        ctx.fill();
+        ctx.strokeStyle = '#5d3d22';
+        ctx.lineWidth = 2;
+        roundRect(-18, -22, 36, 40, 12);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(255, 247, 215, 0.96)';
+        ctx.beginPath();
+        ctx.moveTo(-6, 18);
+        ctx.lineTo(6, 18);
+        ctx.lineTo(0, 29);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#5d3d22';
+        ctx.beginPath();
+        ctx.moveTo(-6, 18);
+        ctx.lineTo(0, 29);
+        ctx.lineTo(6, 18);
+        ctx.stroke();
+
+        ctx.fillStyle = '#2b1a10';
+        ctx.font = 'bold 28px Georgia';
+        ctx.textAlign = 'center';
+        ctx.fillText('!', 0, 6);
+        ctx.restore();
+
+        ctx.save();
+        ctx.globalAlpha = 0.5;
+        ctx.strokeStyle = '#f7d98e';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(
+          ax,
+          ay,
+          34,
+          -Math.PI / 2,
+          -Math.PI / 2 + 2 * Math.PI * (1 - clamp(game.alertElapsed / 0.8, 0, 1))
+        );
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawFlash() {
+        const remain = game.flashUntil - game.sceneT;
+        if (remain <= 0 || !game.flashText) return;
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, remain / 0.7);
+        ctx.fillStyle = '#ffe9b3';
+        ctx.font = 'bold 22px Georgia';
+        ctx.textAlign = 'center';
+        ctx.fillText(game.flashText, game.flashX, WATER_Y - 82);
+        ctx.globalAlpha = 1;
+        ctx.restore();
+      }
+
+      function drawReelingOverlay() {
+        const px = game.bobberX + 84;
+        const py = 246;
+        const pw = 152;
+        const ph = 366;
+        const tx = px + 38;
+        const tw = 74;
+        const top = 292;
+        const bottom = 584;
+        const th = bottom - top;
+        const map = n => bottom - (n / 100) * th;
+
+        ctx.save();
+
+        ctx.fillStyle = 'rgba(10, 30, 38, 0.88)';
+        roundRect(px, py, pw, ph, 16);
+        ctx.fill();
+        ctx.strokeStyle = '#d8c07a';
+        ctx.lineWidth = 3;
+        roundRect(px, py, pw, ph, 16);
+        ctx.stroke();
+
+        ctx.fillStyle = '#f6e7b5';
+        ctx.font = 'bold 15px Georgia';
+        ctx.textAlign = 'center';
+        ctx.fillText('REEL \u2014 ' + game.fishSpecies, px + pw / 2, py + 24);
+        ctx.font = '11px Arial';
+        ctx.fillStyle = '#d8c792';
+        ctx.fillText(game.fishLength.toFixed(1) + ' in', px + pw / 2, py + 42);
+
+        ctx.fillStyle = 'rgba(8, 24, 32, 0.96)';
+        roundRect(tx - 8, top - 8, tw + 16, th + 16, 10);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(130, 200, 210, 0.45)';
+        ctx.lineWidth = 1.5;
+        roundRect(tx - 8, top - 8, tw + 16, th + 16, 10);
+        ctx.stroke();
+
+        for (let i = 0; i <= 10; i++) {
+          const gy = map(i * 10);
+          ctx.strokeStyle = 'rgba(175, 226, 230, 0.13)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(tx, gy);
+          ctx.lineTo(tx + tw, gy);
+          ctx.stroke();
+        }
+
+        const lo = game.barY - 11;
+        const hi = game.barY + 11;
+        const fishLow = game.fishY - 3;
+        const fishHigh = game.fishY + 3;
+        const overlapNow = fishHigh >= lo && fishLow <= hi;
+
+        const barTop = map(hi);
+        const barBottom = map(lo);
+        const jx = overlapNow ? 0 : Math.sin(game.reelT * 35) * 1.6;
+        const alpha = overlapNow ? 1 : 0.55;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        if (overlapNow) {
+          ctx.shadowColor = 'rgba(126, 255, 160, 0.95)';
+          ctx.shadowBlur = 18 + 4 * Math.sin(game.sceneT * 8);
+        }
+        const barGrad = ctx.createLinearGradient(0, barTop, 0, barBottom);
+        barGrad.addColorStop(0, '#9ce68b');
+        barGrad.addColorStop(0.5, '#4daf5a');
+        barGrad.addColorStop(1, '#236f38');
+        ctx.fillStyle = barGrad;
+        roundRect(tx + jx, barTop, tw, barBottom - barTop, 8);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = overlapNow ? '#c7ffc8' : '#5d7455';
+        ctx.lineWidth = 2;
+        roundRect(tx + jx, barTop, tw, barBottom - barTop, 8);
+        ctx.stroke();
+        ctx.restore();
+
+        const fishX = tx + tw / 2 + Math.sin(game.reelT * 4.0) * 2;
+        const fishYpx = map(game.fishY);
+        const color = SPECIES_COLOR[game.fishSpecies] || '#b37bdf';
+
+        ctx.save();
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.ellipse(fishX, fishYpx, 14, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(fishX - 12, fishYpx - 1);
+        ctx.lineTo(fishX - 24, fishYpx - 10);
+        ctx.lineTo(fishX - 24, fishYpx + 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.beginPath();
+        ctx.ellipse(fishX + 3, fishYpx - 2, 8, 3, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1b1b1a';
+        ctx.beginPath();
+        ctx.arc(fishX + 9, fishYpx - 2, 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(20, 30, 20, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.ellipse(fishX, fishYpx, 14, 8, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        const gx = px + 116;
+        const gw = 18;
+        ctx.fillStyle = 'rgba(7, 20, 26, 0.92)';
+        roundRect(gx, top, gw, th, 8);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(175, 226, 230, 0.42)';
+        ctx.lineWidth = 1.5;
+        roundRect(gx, top, gw, th, 8);
+        ctx.stroke();
+
+        const gaugeFillH = clamp(game.progress, 0, 100) / 100 * th;
+        const gaugeFillY = bottom - gaugeFillH;
+        const gaugeGrad = ctx.createLinearGradient(gx, bottom, gx, top);
+        gaugeGrad.addColorStop(0, '#8bd56d');
+        gaugeGrad.addColorStop(0.55, '#f0c45b');
+        gaugeGrad.addColorStop(1, '#cf8f34');
+        ctx.fillStyle = gaugeGrad;
+        roundRect(gx + 3, gaugeFillY, gw - 6, gaugeFillH, 6);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 5; i++) {
+          const gy = top + (i / 5) * th;
+          ctx.beginPath();
+          ctx.moveTo(gx + 3, gy);
+          ctx.lineTo(gx + gw - 3, gy);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = '#f6e7b5';
+        ctx.font = '9px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('PROGRESS', gx + gw / 2, py + 62);
+
+        if (game.chestExists) {
+          const cx = tx + tw / 2;
+          const cy = map(game.chestNorm);
+
+          ctx.save();
+          ctx.globalAlpha = 0.35;
+          ctx.strokeStyle = '#f6c96f';
+          ctx.lineWidth = 7;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 27, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.save();
+          ctx.strokeStyle = '#ffd36a';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.arc(
+            cx,
+            cy,
+            27,
+            -Math.PI / 2,
+            -Math.PI / 2 + Math.PI * 2 * clamp(game.chestRing / 100, 0, 1)
+          );
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = '#6b4120';
+          roundRect(cx - 18, cy - 4, 36, 22, 4);
+          ctx.fill();
+          ctx.fillStyle = '#8a5a32';
+          roundRect(cx - 23, cy - 10, 46, 9, 4);
+          ctx.fill();
+          ctx.fillStyle = '#f2c45c';
+          ctx.fillRect(cx - 3, cy + 1, 6, 9);
+          ctx.strokeStyle = '#42281b';
+          ctx.lineWidth = 2;
+          roundRect(cx - 18, cy - 4, 36, 22, 4);
+          ctx.stroke();
+          ctx.fillStyle = '#f6e7b5';
+          ctx.font = '8px Arial';
+          ctx.textAlign = 'center';
+          ctx.fillText('CHEST', cx, cy + 34);
+
+          if (game.chestOpen) {
+            ctx.save();
+            ctx.globalAlpha = 0.55 + 0.25 * Math.sin(game.sceneT * 6);
+            ctx.fillStyle = '#ffe2a0';
+            ctx.beginPath();
+            ctx.arc(cx, cy - 12, 28, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            ctx.fillStyle = '#8a5a32';
+            ctx.translate(cx, cy - 10);
+            ctx.rotate(-0.45);
+            roundRect(-24, -8, 48, 8, 4);
+            ctx.fill();
+            ctx.strokeStyle = '#42281b';
+            ctx.lineWidth = 2;
+            roundRect(-24, -8, 48, 8, 4);
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.fillStyle = '#ffe9a8';
+            ctx.beginPath();
+            ctx.arc(cx - 20, cy - 26, 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(cx + 22, cy - 20, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawScene() {
+        drawSky();
+        drawSun();
+        drawClouds();
+        drawHills();
+        drawWater();
+        drawWaterShimmer();
+        drawDock();
+        drawFisher();
+        if (game.state === 'idle') drawPowerGauge();
+        if (game.bobberVisible) {
+          drawLine();
+          drawRipples();
+          drawBobber();
+        }
+        drawSplashParticles();
+        if (game.state === 'waiting' && game.alertOn) drawAlert();
+        if (game.state === 'reeling') drawReelingOverlay();
+        drawFlash();
+      }
+
+      function updateFish(dt) {
+        const t = game.reelT;
+
+        if (game.fishSpecies === 'Carp') {
+          game.fishY = 18 + 7 * Math.sin(t * 0.75 + game.fishPhase);
+          game.fishVy = 7 * 0.75 * Math.cos(t * 0.75 + game.fishPhase);
+        } else if (game.fishSpecies === 'Bass') {
+          const cycle = Math.floor(t / 2.1) % 4;
+          const target = BASS_DEPTHS[cycle];
+          if ((t % 2.1) < 0.42) {
+            game.fishVy = 0;
+          } else {
+            game.fishVy = clamp((target - game.fishY) * 1.35, -15, 15);
+          }
+          game.fishY += game.fishVy * dt;
+        } else if (game.fishSpecies === 'Catfish') {
+          if (t >= game.fishDartNext) {
+            const dir = Math.random() < 0.5 ? 1 : -1;
+            game.fishVy = dir * (36 + Math.random() * 30);
+            game.fishDartNext = t + 0.85 + Math.random() * 0.9;
+            game.fishFakeTime = t + 0.24 + Math.random() * 0.24;
+          }
+          if (t >= game.fishFakeTime && game.fishFakeTime < 1e8) {
+            game.fishVy *= -0.68;
+            game.fishFakeTime = 1e9;
+          }
+          game.fishVy *= (1 - 1.6 * dt);
+          game.fishY += game.fishVy * dt;
+          if (game.fishY < 8) {
+            game.fishY = 8;
+            game.fishVy *= -0.55;
+          }
+          if (game.fishY > 92) {
+            game.fishY = 92;
+            game.fishVy *= -0.55;
+          }
+        } else {
+          const phase = t * 2.8 + game.fishPhase;
+          game.fishY = 50 + 35 * Math.sin(phase) + 8 * Math.sin(phase * 1.9);
+          game.fishVy = 35 * 2.8 * Math.cos(phase) + 8 * 1.9 * 2.8 * Math.cos(phase * 1.9);
+        }
+
+        game.fishY = clamp(game.fishY, 0, 100);
+      }
+
+      function updateSplash(dt) {
+        for (const p of game.splash) {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 90 * dt;
+          p.life -= dt;
+        }
+        game.splash = game.splash.filter(p => p.life > 0);
+      }
+
+      function updateIdle(dt) {
+        if (anyHeld()) {
+          game.chargeTime += dt;
+          game.castPower = chargePower(game.chargeTime);
+        } else {
+          game.chargeTime = 0;
+          game.castPower = 0;
+        }
+      }
+
+      function updateCast(dt) {
+        game.castT += dt;
+        const u = clamp(game.castT / game.castDuration, 0, 1);
+
+        const p0 = ROD_TIP;
+        const p2 = { x: game.targetX, y: WATER_Y };
+        const p1 = {
+          x: (p0.x + p2.x) * 0.5,
+          y: Math.min(p0.y, p2.y) - (140 + 80 * game.castPower),
+        };
+
+        const bx = (1 - u) * (1 - u) * p0.x + 2 * (1 - u) * u * p1.x + u * u * p2.x;
+        const by = (1 - u) * (1 - u) * p0.y + 2 * (1 - u) * u * p1.y + u * u * p2.y;
+        game.bobberX = bx;
+        game.bobberY = by;
+
+        if (game.castT >= game.castDuration) {
+          beginWait();
+        }
+      }
+
+      function updateWaiting(dt) {
+        game.waitElapsed += dt;
+
+        if (!game.alertOn && game.waitElapsed >= game.waitDuration) {
+          game.alertOn = true;
+          game.alertElapsed = 0;
+          game.keyHeld = false;
+          game.mouseHeld = false;
+          playBiteChime();
+        }
+
+        if (game.alertOn) {
+          game.alertElapsed += dt;
+          if (game.alertElapsed >= 0.8) {
+            escapeFish();
+          }
+        }
+      }
+
+      function updateReeling(dt) {
+        game.reelT += dt;
+
+        const held = anyHeld();
+        if (held) {
+          game.barV += 85 * dt;
+        } else {
+          game.barV -= 52 * dt;
+        }
+        game.barV = clamp(game.barV, -80, 90);
+        game.barY += game.barV * dt;
+
+        if (game.barY < 11) {
+          game.barY = 11;
+          if (game.barV < 0) game.barV = -game.barV * 0.4;
+        }
+        if (game.barY > 89) {
+          game.barY = 89;
+          game.barV = 0;
+        }
+
+        updateFish(dt);
+
+        const lo = game.barY - 11;
+        const hi = game.barY + 11;
+        const fishLow = game.fishY - 2;
+        const fishHigh = game.fishY + 2;
+        const overlap = fishHigh >= lo && fishLow <= hi;
+
+        if (overlap) {
+          if (!game.engaged) game.engaged = true;
+          game.progress += 26 * dt;
+        } else {
+          if (game.engaged) game.missTime += dt;
+          game.progress -= 11 * dt;
+        }
+        game.progress = clamp(game.progress, 0, 100);
+
+        if (game.chestExists) {
+          const chestLow = game.chestNorm - 7;
+          const chestHigh = game.chestNorm + 7;
+          if (game.fishY >= chestLow && game.fishY <= chestHigh) {
+            game.chestRing = Math.min(100, game.chestRing + 20 * dt);
+            if (game.chestRing >= 100 && !game.chestOpen) {
+              game.chestOpen = true;
+              playTreasureChime();
+            }
+          }
+        }
+
+        game.tickTimer += dt;
+        if (game.tickTimer >= 0.28) {
+          game.tickTimer -= 0.28;
+          playReelTick();
+        }
+
+        if (game.progress >= 100) {
+          finishCatch(true);
+        } else if (game.progress <= 0) {
+          finishCatch(false);
+        }
+      }
+
+      function updateHUD() {
+        goldValue.textContent = game.totalGold;
+        streakValue.textContent = game.streak;
+
+        const rows = [
+          ['Carp', logCarp],
+          ['Bass', logBass],
+          ['Catfish', logCatfish],
+          ['Legend', logLegend],
+        ];
+        for (const [name, el] of rows) {
+          const c = game.collection[name];
+          el.textContent = c.count > 0
+            ? c.count + ' caught · best ' + c.best.toFixed(1) + ' in'
+            : '—';
+        }
+      }
+
+      let lastFrame = performance.now();
+
+      function loop(now) {
+        const raw = (now - lastFrame) / 1000;
+        lastFrame = now;
+        const dt = Math.max(0, Math.min(0.05, raw));
+        game.sceneT += dt;
+
+        if (game.state === 'idle') updateIdle(dt);
+        else if (game.state === 'casting') updateCast(dt);
+        else if (game.state === 'waiting') updateWaiting(dt);
+        else if (game.state === 'reeling') updateReeling(dt);
+
+        updateSplash(dt);
+        updateHUD();
+
+        ctx.clearRect(0, 0, W, H);
+        drawScene();
+
+        requestAnimationFrame(loop);
+      }
+
+      requestAnimationFrame(loop);
+
+
+    })();
+
+  </script>
+</body>
+</html>
